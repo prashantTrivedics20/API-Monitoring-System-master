@@ -1,0 +1,13 @@
+{
+    "endpoint": "/api/v1/products",
+    "method": "POST",
+    "statusCode": 201,
+    "latency": 234,
+    "timestamp": "2026-07-09T12:10:00.000Z",
+    "metadata": {
+        "userAgent": "PostmanRuntime/7.29.0",
+        "ipAddress": "10.0.0.25",
+        "requestSize": 1024,
+        "responseSize": 456
+    }
+}

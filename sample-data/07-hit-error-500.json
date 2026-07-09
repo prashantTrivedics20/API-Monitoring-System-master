@@ -1,0 +1,14 @@
+{
+    "endpoint": "/api/v1/orders",
+    "method": "POST",
+    "statusCode": 500,
+    "latency": 1250,
+    "timestamp": "2026-07-09T12:05:00.000Z",
+    "metadata": {
+        "userAgent": "axios/0.21.1",
+        "ipAddress": "172.16.0.10",
+        "errorMessage": "Internal Server Error - Database connection timeout",
+        "requestSize": 512,
+        "responseSize": 156
+    }
+}

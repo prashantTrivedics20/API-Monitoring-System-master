@@ -1,0 +1,745 @@
+{
+	"info": {
+		"_postman_id": "api-monitoring-collection-2024",
+		"name": "API Monitoring System",
+		"description": "Complete API collection for API Monitoring System with all endpoints. This collection includes authentication, client management, API hit ingestion, and analytics endpoints.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{jwt_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:3000",
+			"type": "string"
+		},
+		{
+			"key": "jwt_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "api_key",
+			"value": "test_key_123",
+			"type": "string"
+		},
+		{
+			"key": "client_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "client_user_id",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Health Check",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"health"
+							]
+						},
+						"description": "Check if the service is healthy and running"
+					},
+					"response": []
+				},
+				{
+					"name": "Root Endpoint",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								""
+							]
+						},
+						"description": "Get API service information and available endpoints"
+					},
+					"response": []
+				}
+			],
+			"description": "Health check and service information endpoints"
+		},
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "1. Onboard Super Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Auto-save JWT token from response",
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data && jsonData.data.token) {",
+									"        pm.collectionVariables.set(\"jwt_token\", jsonData.data.token);",
+									"        console.log(\"JWT token saved:\", jsonData.data.token);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"superadmin\",\n  \"email\": \"superadmin@example.com\",\n  \"password\": \"SuperAdmin@123\",\n  \"confirmPassword\": \"SuperAdmin@123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/onboard-super-admin",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"onboard-super-admin"
+							]
+						},
+						"description": "First-time setup: Create the super admin account. This endpoint should be called only once during initial setup. JWT token is automatically saved to collection variables."
+					},
+					"response": []
+				},
+				{
+					"name": "2. Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Auto-save JWT token from response",
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data && jsonData.data.token) {",
+									"        pm.collectionVariables.set(\"jwt_token\", jsonData.data.token);",
+									"        console.log(\"JWT token saved:\", jsonData.data.token);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"superadmin@example.com\",\n  \"password\": \"SuperAdmin@123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Login with email and password. JWT token is automatically saved to collection variables for subsequent requests."
+					},
+					"response": []
+				},
+				{
+					"name": "3. Register New User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"admin1\",\n  \"email\": \"admin1@example.com\",\n  \"password\": \"Admin@123\",\n  \"confirmPassword\": \"Admin@123\",\n  \"role\": \"ADMIN\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						},
+						"description": "Register a new user (requires SUPER_ADMIN authentication). Uses JWT token from collection variables."
+					},
+					"response": []
+				},
+				{
+					"name": "4. Get Profile",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/auth/profile",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"profile"
+							]
+						},
+						"description": "Get the authenticated user's profile information. Uses JWT token from collection variables."
+					},
+					"response": []
+				},
+				{
+					"name": "5. Logout",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/auth/logout",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"logout"
+							]
+						},
+						"description": "Logout the current user"
+					},
+					"response": []
+				}
+			],
+			"description": "Authentication endpoints for user management and login/logout",
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{jwt_token}}",
+						"type": "string"
+					}
+				]
+			}
+		},
+		{
+			"name": "Client Management",
+			"item": [
+				{
+					"name": "1. Onboard New Client",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Auto-save client ID from response",
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data && jsonData.data.client && jsonData.data.client._id) {",
+									"        pm.collectionVariables.set(\"client_id\", jsonData.data.client._id);",
+									"        console.log(\"Client ID saved:\", jsonData.data.client._id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Acme Corporation\",\n  \"email\": \"contact@acme.com\",\n  \"description\": \"E-commerce platform client\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/clients/onboard",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"admin",
+								"clients",
+								"onboard"
+							]
+						},
+						"description": "Onboard a new client to the monitoring system. Client ID is automatically saved to collection variables."
+					},
+					"response": []
+				},
+				{
+					"name": "2. Create Client User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"acme_user1\",\n  \"email\": \"user1@acme.com\",\n  \"password\": \"AcmeUser@123\",\n  \"role\": \"CLIENT_USER\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/clients/{{client_id}}/users",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"admin",
+								"clients",
+								"{{client_id}}",
+								"users"
+							]
+						},
+						"description": "Create a user for a specific client. Uses client_id from collection variables."
+					},
+					"response": []
+				},
+				{
+					"name": "3. Create API Key for Client",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Auto-save API key from response",
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data && jsonData.data.apiKey && jsonData.data.apiKey.key) {",
+									"        pm.collectionVariables.set(\"api_key\", jsonData.data.apiKey.key);",
+									"        console.log(\"API key saved:\", jsonData.data.apiKey.key);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Production API Key\",\n  \"description\": \"Main API key for production environment\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/clients/{{client_id}}/api/keys",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"admin",
+								"clients",
+								"{{client_id}}",
+								"api",
+								"keys"
+							]
+						},
+						"description": "Create an API key for a client. API key is automatically saved to collection variables. Uses client_id from collection variables."
+					},
+					"response": []
+				},
+				{
+					"name": "4. Get All API Keys for Client",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/admin/clients/{{client_id}}/api/keys",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"admin",
+								"clients",
+								"{{client_id}}",
+								"api",
+								"keys"
+							]
+						},
+						"description": "Get all API keys for a specific client. Uses client_id from collection variables."
+					},
+					"response": []
+				}
+			],
+			"description": "Client management endpoints for onboarding clients, creating users, and managing API keys",
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{jwt_token}}",
+						"type": "string"
+					}
+				]
+			}
+		},
+		{
+			"name": "API Hit Ingestion",
+			"item": [
+				{
+					"name": "Ingest API Hit",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"endpoint\": \"/api/v1/users\",\n  \"method\": \"GET\",\n  \"statusCode\": 200,\n  \"latency\": 145,\n  \"timestamp\": \"{{$isoTimestamp}}\",\n  \"metadata\": {\n    \"userAgent\": \"Mozilla/5.0\",\n    \"ipAddress\": \"192.168.1.100\",\n    \"responseSize\": 2048\n  }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/hit",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"hit"
+							]
+						},
+						"description": "Ingest an API hit record. This endpoint uses API key authentication (x-api-key header) instead of JWT. The API key is automatically used from collection variables. Rate limited to prevent abuse."
+					},
+					"response": []
+				},
+				{
+					"name": "Ingest API Hit - Success",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"endpoint\": \"/api/v1/products\",\n  \"method\": \"GET\",\n  \"statusCode\": 200,\n  \"latency\": 89,\n  \"timestamp\": \"{{$isoTimestamp}}\",\n  \"metadata\": {\n    \"userAgent\": \"PostmanRuntime/7.29.0\",\n    \"ipAddress\": \"10.0.0.5\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/hit",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"hit"
+							]
+						},
+						"description": "Example: Successful API hit with 200 status code"
+					},
+					"response": []
+				},
+				{
+					"name": "Ingest API Hit - Error",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"endpoint\": \"/api/v1/orders\",\n  \"method\": \"POST\",\n  \"statusCode\": 500,\n  \"latency\": 1250,\n  \"timestamp\": \"{{$isoTimestamp}}\",\n  \"metadata\": {\n    \"userAgent\": \"axios/0.21.1\",\n    \"ipAddress\": \"172.16.0.10\",\n    \"errorMessage\": \"Internal Server Error\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/hit",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"hit"
+							]
+						},
+						"description": "Example: Failed API hit with 500 status code and high latency"
+					},
+					"response": []
+				},
+				{
+					"name": "Ingest API Hit - POST Request",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"endpoint\": \"/api/v1/users\",\n  \"method\": \"POST\",\n  \"statusCode\": 201,\n  \"latency\": 234,\n  \"timestamp\": \"{{$isoTimestamp}}\",\n  \"metadata\": {\n    \"userAgent\": \"fetch/1.0\",\n    \"ipAddress\": \"192.168.1.50\",\n    \"requestSize\": 512,\n    \"responseSize\": 128\n  }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/hit",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"hit"
+							]
+						},
+						"description": "Example: POST request API hit with 201 status code"
+					},
+					"response": []
+				}
+			],
+			"description": "API hit ingestion endpoints for tracking API usage. These endpoints use API key authentication (x-api-key header) instead of JWT tokens."
+		},
+		{
+			"name": "Analytics",
+			"item": [
+				{
+					"name": "Get Stats",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/analytics/stats",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"analytics",
+								"stats"
+							]
+						},
+						"description": "Get analytics statistics. Uses JWT token from collection variables."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Dashboard Data",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/analytics/dashboard?timeRange=24h",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"analytics",
+								"dashboard"
+							],
+							"query": [
+								{
+									"key": "timeRange",
+									"value": "24h",
+									"description": "Time range for analytics (e.g., 1h, 24h, 7d, 30d)"
+								},
+								{
+									"key": "startDate",
+									"value": "",
+									"description": "Start date for custom range (ISO format)",
+									"disabled": true
+								},
+								{
+									"key": "endDate",
+									"value": "",
+									"description": "End date for custom range (ISO format)",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get dashboard analytics data with optional time range filters. Uses JWT token from collection variables."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Dashboard - Last 7 Days",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/analytics/dashboard?timeRange=7d",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"analytics",
+								"dashboard"
+							],
+							"query": [
+								{
+									"key": "timeRange",
+									"value": "7d"
+								}
+							]
+						},
+						"description": "Get dashboard data for the last 7 days"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Dashboard - Last 30 Days",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/analytics/dashboard?timeRange=30d",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"analytics",
+								"dashboard"
+							],
+							"query": [
+								{
+									"key": "timeRange",
+									"value": "30d"
+								}
+							]
+						},
+						"description": "Get dashboard data for the last 30 days"
+					},
+					"response": []
+				}
+			],
+			"description": "Analytics endpoints for retrieving statistics and dashboard data",
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{jwt_token}}",
+						"type": "string"
+					}
+				]
+			}
+		}
+	]
+}

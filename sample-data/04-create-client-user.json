@@ -1,0 +1,6 @@
+{
+    "username": "acme_user1",
+    "email": "user1@acme.com",
+    "password": "AcmeUser@123",
+    "role": "CLIENT_USER"
+}
